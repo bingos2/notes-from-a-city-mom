@@ -1270,6 +1270,8 @@ const BASE=[
 ];
 function makePage(type,title){return {hiddenDecorations:[],id:uid(),type,title,subtitle:type==='cover'?'ordinary days, extraordinary love':'',body:'',fields:{},photos:{},stickers:[],free:[],month:new Date().getMonth(),year:new Date().getFullYear(),memories:{},style:{}}}
 let book={name:'',birthday:'',paper:'letter',font:'DM Serif Display',captionFont:'Caveat',bodyFont:'Nunito Sans',titleSize:36,captionSize:21,bodySize:19,pages:BASE.map(([t,n])=>makePage(t,n))},sel=0,photoTray=[],lastRemoved=null,activeTab='photos',pendingSlot=null,dragging=null,recordDate=null,focusedText=null;
+const starterBook=book,starterCoverId=book.pages[0]?.id,starterNoteId=book.pages.find(page=>page.type==='note')?.id;
+let startedWithoutSavedBook=false;
 // Journal undo stack. Each checkpoint is a full editable book snapshot, not merely a deleted page.
 const undoHistory=[];let restoringHistory=false;
 // Save meaningful book changes, not page selection or clicks that did not edit anything.
@@ -1377,7 +1379,7 @@ function applyHiddenDecorations(root,pg,editable){
  });
 }
 function fitLongPhotoTitle(root,pg){if(pg.type!=='photo')return;const title=root.querySelector('.page-title');if(!title)return;const text=title.querySelector('.ed');if(!text)return;const max=title.clientWidth-4;let size=styleFor(pg).titleSize;while(text.scrollWidth>max && size>19){size-=1;title.style.fontSize=size+'px'}}
-function render(){$('paperBackground').value=book.background==='white'?'white':'cream';syncToc();if(sel>=book.pages.length)sel=book.pages.length-1;if(sel<0)sel=0;const c=$('canvas');c.classList.toggle('a4',book.paper==='a4');applyPageStyle(c,p());c.innerHTML=inside(p());applyHiddenDecorations(c,p(),true);c.querySelectorAll('.ed').forEach(el=>{el.oninput=()=>{if(el.dataset.key==='body'){writeBody(p(),readEditable(el));updateNoteMode(c,p())}else p().fields[el.dataset.key]=readEditable(el);checkCurrent();queueDraft()};el.onblur=()=>{if(el.hasAttribute('data-placeholder')&&!readEditable(el).trim())el.replaceChildren();thumb();checkCurrent()}});for(const s of p().stickers.filter(s=>STICKERS.includes(s.type)))mountSticker(c,s);for(const f of p().free)mountFree(c,f);wirePage(c,p());paintPagePhotos(c,p());thumb();$('bookstats').textContent=`${book.pages.length} pages  ·  ${book.paper==='a4'?'A4':'US Letter'}`;$('duplicate').disabled=!!p().generatedToc;$('delete').disabled=!!p().generatedToc;$('counter').textContent=`${sel+1} / ${book.pages.length}`;$('pgtitle').textContent=p().title;$('prev').disabled=sel===0;$('next').disabled=sel===book.pages.length-1;if(activeTab==='text' && $('font')){const ps=styleFor(p());[['font','font'],['captionFont','captionFont'],['bodyfont','bodyFont'],['titleSize','titleSize'],['captionSize','captionSize'],['bodySize','bodySize']].forEach(([id,key])=>{const el=$(id);if(el)el.value=ps[key]});syncBodyAlignment()}fit();syncPhotoDock();checkCurrent();queueDraft()}
+function render(){$('paperBackground').value=book.background==='white'?'white':'cream';syncToc();if(sel>=book.pages.length)sel=book.pages.length-1;if(sel<0)sel=0;syncStarterWritingButton();const c=$('canvas');c.classList.toggle('a4',book.paper==='a4');applyPageStyle(c,p());c.innerHTML=inside(p());applyHiddenDecorations(c,p(),true);c.querySelectorAll('.ed').forEach(el=>{el.oninput=()=>{if(el.dataset.key==='body'){writeBody(p(),readEditable(el));updateNoteMode(c,p())}else p().fields[el.dataset.key]=readEditable(el);checkCurrent();queueDraft()};el.onblur=()=>{if(el.hasAttribute('data-placeholder')&&!readEditable(el).trim())el.replaceChildren();thumb();checkCurrent()}});for(const s of p().stickers.filter(s=>STICKERS.includes(s.type)))mountSticker(c,s);for(const f of p().free)mountFree(c,f);wirePage(c,p());paintPagePhotos(c,p());thumb();$('bookstats').textContent=`${book.pages.length} pages  ·  ${book.paper==='a4'?'A4':'US Letter'}`;$('duplicate').disabled=!!p().generatedToc;$('delete').disabled=!!p().generatedToc;$('counter').textContent=`${sel+1} / ${book.pages.length}`;$('pgtitle').textContent=p().title;$('prev').disabled=sel===0;$('next').disabled=sel===book.pages.length-1;if(activeTab==='text' && $('font')){const ps=styleFor(p());[['font','font'],['captionFont','captionFont'],['bodyfont','bodyFont'],['titleSize','titleSize'],['captionSize','captionSize'],['bodySize','bodySize']].forEach(([id,key])=>{const el=$(id);if(el)el.value=ps[key]});syncBodyAlignment()}fit();syncPhotoDock();checkCurrent();queueDraft()}
 // Store the crop separately from the original. The same geometry draws the editor, preview and PDF.
 const DEFAULT_CROP=Object.freeze({x:.5,y:.5,z:1});
 const cropClamp=(value,min,max,fallback)=>Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;
@@ -2243,7 +2245,8 @@ function drawPreview(){
 }
 async function openPreview(){
  if(checkoutBusy)return;
- const token=++previewSession;syncToc();previewIndex=0;previewIssues=[];
+ const token=++previewSession;syncToc();
+ previewIndex=Number.isInteger(sel)&&book.pages[sel]?sel:0;previewIssues=[];
  $('previewZoom').value='fit';$('previewJump').replaceChildren(...book.pages.map((_,i)=>new Option('Page '+(i+1)+' of '+book.pages.length,String(i))));
  $('previewPop').classList.remove('hide');$('previewContinue').disabled=true;$('previewFix').hidden=true;
  $('previewStatus').textContent='Checking the pages before checkout…';drawPreview();$('closePreview').focus();
@@ -2370,12 +2373,12 @@ function updateDraftLabels(){
  $('draftReplace').textContent=label;
 }
 function draftButtons(record){
- previousDraft=record||null;
+ previousDraft=record||null;syncStarterWritingButton();
  $('draftRestore').hidden=!record;$('draftReplace').hidden=!record;if(record)updateDraftLabels();
 }
 function initDraft(){
  latestDraft=cloneJournalState(currentJournalState());
- const unavailable=()=>{draftReady=false;draftNotice('Your book couldn’t save in this browser. Keep this tab open and save a copy.',true);receiptLoading=false;};
+ const unavailable=()=>{draftReady=false;syncStarterWritingButton();draftNotice('Your book couldn’t save in this browser. Keep this tab open and save a copy.',true);receiptLoading=false;};
  if(!window.indexedDB){unavailable();return}
  try{const req=indexedDB.open('ncfm-little-days-local-v16',1);
   req.onupgradeneeded=()=>req.result.createObjectStore('journal');
@@ -2386,6 +2389,7 @@ function initDraft(){
    const read=draftDB.transaction('journal').objectStore('journal').get('latest');
    read.onsuccess=()=>{
     const record=read.result||null;baselineRevision=revisionOf(record);draftReady=true;
+    startedWithoutSavedBook=!record;syncStarterWritingButton();
     if(record){
      draftButtons(record);
      if(sameJournalState(currentJournalState(),latestDraft))draftNotice('You have a book saved in this browser.',true,false);
@@ -2448,7 +2452,17 @@ $('draftChoicePop').onkeydown=e=>{
 $('draftRestore').onclick=e=>openDraftChoice('restore',e.currentTarget);
 $('draftReplace').onclick=e=>openDraftChoice('replace',e.currentTarget);
 let writingPage=null;
-$('mobileWrite').onclick=()=>{if(!['note','letter','photo','favorites'].includes(p().type)){toast('This page has no journal entry field.');return}
+function starterNoteIndex(){
+ if(!startedWithoutSavedBook||!draftReady||previousDraft||book!==starterBook||p()?.id!==starterCoverId)return -1;
+ return book.pages.findIndex(page=>page.id===starterNoteId&&page.type==='note'&&!page.body.trim());
+}
+function syncStarterWritingButton(){
+ $('mobileWrite').textContent=starterNoteIndex()>=0?'Write a little note':'Write entry';
+}
+$('mobileWrite').onclick=()=>{
+ const starter=starterNoteIndex();
+ if(starter>=0){sel=starter;render();}
+ if(!['note','letter','photo','favorites'].includes(p().type)){toast('This page has no journal entry field.');return}
  writingPage=p().id;$('mobileBody').value=p().body;$('writePop').classList.remove('hide');$('mobileBody').focus();};
 function closeWriting(){$('writePop').classList.add('hide');writingPage=null}
 $('closeWriting').onclick=closeWriting;
