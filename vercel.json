@@ -74,7 +74,7 @@
     },
     {
       "source": "/newsletters/my-16-month-old-keeps-hitting-me",
-      "destination": "/api/hitting-newsletter"
+      "destination": "/api/screaming-newsletter?issue=hitting"
     },
     {
       "source": "/newsletters/why-does-my-toddler-scream-so-much",
