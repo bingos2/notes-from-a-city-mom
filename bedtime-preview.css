@@ -13,8 +13,4 @@
 .bedtime-intro .bedtime-preview-copy{text-align:left}
 .bedtime-intro .bedtime-preview-copy>p:not(.eyebrow){margin:0;font:700 16px/1.4 Nunito,sans-serif}
 .bedtime-intro .progress{justify-content:flex-start}
-.bedtime-intro .bedtime-start{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;background:#ffcc32;color:#071b3d;text-decoration:none;font-weight:800;margin-top:8px}
-.bedtime-intro .bedtime-start:hover,.bedtime-intro .bedtime-start:focus-visible{text-decoration:underline}
-.bedtime-intro #count{display:table}
-#picker{scroll-margin-top:12px}
 @media(max-width:650px){.bedtime-preview-layout{grid-template-columns:1fr;gap:14px}.bedtime-example{width:100%;max-width:330px}.bedtime-intro h1{font-size:clamp(34px,9vw,43px);letter-spacing:-1px}}

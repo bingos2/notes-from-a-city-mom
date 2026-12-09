@@ -23,10 +23,13 @@
       <p class="eyebrow">Step 1 of 2</p>
       <h1>Make a free toddler bedtime chart</h1>
       <p>Pick up to five familiar steps in the order you do them. Then save or print your chart. No signup needed.</p>
-      <a class="bedtime-start" href="#picker">Choose my steps ↓</a><strong id="count">Choose up to 5</strong></div><div class="bedtime-example" role="group" aria-label="Example bedtime chart"><p class="bedtime-example-label">EXAMPLE CHART</p><p class="bedtime-example-title">Our little steps before sleep</p><ol><li><img width="32" height="32" src="/assets/bedtime-stickers/pajamas.svg" alt=""><span>Pajamas</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/book.svg" alt=""><span>Story time</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/lights.svg" alt=""><span>Lights out</span><span class="bedtime-example-box" aria-hidden="true"></span></li></ol></div>
+      </div><div class="bedtime-example" role="group" aria-label="Example bedtime chart"><p class="bedtime-example-label">EXAMPLE CHART</p><p class="bedtime-example-title">Our little steps before sleep</p><ol><li><img width="32" height="32" src="/assets/bedtime-stickers/pajamas.svg" alt=""><span>Pajamas</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/book.svg" alt=""><span>Story time</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/lights.svg" alt=""><span>Lights out</span><span class="bedtime-example-box" aria-hidden="true"></span></li></ol></div>
     </section>
     <div class="layout">
-      <section id="picker" class="picker" tabindex="-1" aria-label="Choose bedtime steps"></section>
+      <section class="routine-choices" aria-labelledby="choose-steps-title">
+        <div class="routine-choices-head"><h2 id="choose-steps-title">Choose my steps</h2><strong id="count" aria-live="polite">Choose up to 5</strong></div>
+        <div id="picker" class="picker"></div>
+      </section>
       <aside class="panel"><p class="eyebrow">Tonight's routine</p><ol id="list"></ol><button id="clear" class="soft">Clear all</button><button id="make" class="gold" disabled>Make our chart</button></aside>
     </div>
     <button id="next" class="mobile-next" disabled>Make our chart</button>
