@@ -73,6 +73,10 @@
       "destination": "/api/journal-checkout?journalRoute=reviews"
     },
     {
+      "source": "/newsletters/my-16-month-old-keeps-hitting-me",
+      "destination": "/api/hitting-newsletter"
+    },
+    {
       "source": "/newsletters/why-does-my-toddler-scream-so-much",
       "destination": "/api/screaming-newsletter"
     },
