@@ -1,0 +1,20 @@
+.bedtime-preview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(222px,290px);gap:24px;align-items:center}
+.bedtime-preview-copy{min-width:0}
+.bedtime-example{padding:13px 14px;border:2px solid #ffcc32;border-radius:16px;background:#fffdf8;color:#071b3d;text-align:left;min-width:0}
+.bedtime-example .bedtime-example-label{margin:0 0 3px;font:800 10px/1.1 Nunito,sans-serif;letter-spacing:.1em}
+.bedtime-example .bedtime-example-title{margin:0 0 8px;font:700 17px/1.14 Fredoka,sans-serif}
+.bedtime-example ol{list-style:decimal;margin:0;padding:0;list-style-position:inside;display:grid;gap:3px}
+.bedtime-example li{position:relative;background:#fff;border:1px dashed #c7bbab;border-radius:8px;padding:2px 23px 2px 7px;min-height:32px;font:800 13px/1.15 Nunito,sans-serif}
+.bedtime-example li::marker{color:#071b3d;font-weight:800}
+.bedtime-example li img{vertical-align:middle;object-fit:contain;width:27px;height:27px;margin:0 6px 0 2px;border-radius:6px;background:#e8f3fa}
+.bedtime-example li:nth-child(even) img{background:#fff0bd}
+.bedtime-example-box{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:12px;height:12px;border:1px solid #384f69;border-radius:2px}
+.bedtime-intro{max-width:850px}
+.bedtime-intro .bedtime-preview-copy{text-align:left}
+.bedtime-intro .bedtime-preview-copy>p:not(.eyebrow){margin:0;font:700 16px/1.4 Nunito,sans-serif}
+.bedtime-intro .progress{justify-content:flex-start}
+.bedtime-intro .bedtime-start{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;background:#ffcc32;color:#071b3d;text-decoration:none;font-weight:800;margin-top:8px}
+.bedtime-intro .bedtime-start:hover,.bedtime-intro .bedtime-start:focus-visible{text-decoration:underline}
+.bedtime-intro #count{display:table}
+#picker{scroll-margin-top:12px}
+@media(max-width:650px){.bedtime-preview-layout{grid-template-columns:1fr;gap:14px}.bedtime-example{width:100%;max-width:330px}.bedtime-intro h1{font-size:clamp(34px,9vw,43px);letter-spacing:-1px}}
