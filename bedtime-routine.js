@@ -80,7 +80,7 @@ async function saveChartImage() {
     ctx.strokeStyle = '#ffcc32'; ctx.lineWidth = 12; ctx.strokeRect(48, 48, 1104, 1704);
     ctx.fillStyle = '#071b3d'; ctx.textAlign = 'center';
     ctx.font = '800 30px Nunito, sans-serif'; ctx.fillText('OUR BEDTIME ROUTINE', 600, 132);
-    ctx.font = '700 72px Fredoka, sans-serif'; ctx.fillText('Our five little steps', 600, 230); ctx.fillText('before sleep.', 600, 315);
+    ctx.font = '700 72px Fredoka, sans-serif'; ctx.fillText('Our little steps', 600, 230); ctx.fillText('before sleep.', 600, 315);
     ctx.fillStyle = '#45617b'; ctx.font = '700 25px Nunito, sans-serif'; ctx.fillText('Print it to check off the steps, or cut along the dotted lines.', 600, 370);
     chosen.forEach((id, index) => {
       const [, label] = activityFor(id);

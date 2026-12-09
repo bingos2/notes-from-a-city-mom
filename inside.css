@@ -62,3 +62,10 @@
 
 /* Keep the full brand name on one line across mobile internal pages. */
 @media(max-width:720px){.inside-top{gap:10px}.inside-logo{font-size:clamp(13px,3.6vw,21px);letter-spacing:-.8px;white-space:nowrap;flex-shrink:0}.inside-nav{gap:clamp(7px,2vw,16px);flex-shrink:0}.inside-nav a{font-size:clamp(10px,2.5vw,13px)}}
+
+@media(max-width:480px){
+header.inside-top{height:auto;min-height:0;flex-direction:column;align-items:stretch;gap:0!important;padding-top:12px}
+header.inside-top > a:first-child{align-self:center}
+header.inside-top > nav.inside-nav{display:flex;justify-content:center;flex-wrap:nowrap;gap:0!important;width:100%}
+header.inside-top > nav.inside-nav a{display:grid;place-items:center;flex:1 1 auto;min-width:44px;min-height:44px;font-size:13px!important;text-align:center}
+}
