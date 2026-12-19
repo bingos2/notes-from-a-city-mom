@@ -7,6 +7,7 @@ const activities = [
   ['cuddle', 'Cuddle'],
   ['song', 'Song'],
   ['white', 'White noise'],
+  ['goodnight', 'Say goodnight'],
   ['lights', 'Lights out'],
 ];
 
