@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Weekly Notes | Notes from a City Mom</title>
+  <title>Newsletter closed | Notes from a City Mom</title>
   <link rel="stylesheet" href="/inside.css">
   <style>
     .optin{width:min(620px,calc(100% - 40px));margin:0 auto;padding:78px 0;text-align:center}
@@ -23,51 +23,8 @@
   </header>
   <main class="optin">
     <section class="optin-card">
-      <p class="kicker">Weekly notes</p>
-      <h1>A little note,<br><span class="brush">every week.</span></h1>
-      <p>Warm words and useful ideas for the people raising little ones.</p>
-      <button id="confirm" type="button">Yes, send me the weekly notes</button>
-      <p id="message" class="form-status" role="status" aria-live="polite"></p>
+      <h1>Newsletter subscriptions<br><span class="brush">are closed.</span></h1><p>You can still explore our free parenting tools and past notes.</p><a href="/tools">Explore free tools</a>
     </section>
   </main>
-  <script>
-    const params = new URLSearchParams(location.search);
-    const email = params.get('e'), expires = params.get('x'), signature = params.get('s');
-    const button = document.querySelector('#confirm'), message = document.querySelector('#message');
-
-    if (!email || !expires || !signature) {
-      button.disabled = true;
-      message.className = 'form-status error';
-      message.textContent = 'This subscription link is missing. Please request a new guide email.';
-    }
-
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      button.textContent = 'Just a moment…';
-      message.textContent = '';
-
-      try {
-        const response = await fetch('/api/weekly-opt-in', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, expires, signature })
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Please try again.');
-
-        button.hidden = true;
-        message.className = 'form-status success';
-        message.innerHTML = data.alreadySubscribed
-          ? 'You’re already<br>on the list.'
-          : 'You’re subscribed!<br>Your weekly notes are on their way.';
-        history.replaceState(null, '', location.pathname);
-      } catch (error) {
-        message.className = 'form-status error';
-        message.textContent = error.message || 'Please try again.';
-        button.disabled = false;
-        button.textContent = 'Yes, send me the weekly notes';
-      }
-    });
-  </script>
 </body>
 </html>
