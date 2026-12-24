@@ -2,7 +2,8 @@ import toolCommentsHandler from '../lib/tool-comments.js';
 import reviewHandler from '../lib/journal-reviews.js';
 import inviteHandler from '../lib/journal-invite.js';
 import {createHash,timingSafeEqual} from 'node:crypto';
-const SKU='ncfm-baby-journal',REF='ncfm-baby-journal-v17',AMOUNT='9.90',CURRENCY='USD';
+const SKU='ncfm-baby-journal',REF='ncfm-baby-journal-v18',AMOUNT='1.99',CURRENCY='USD';
+const orderPrices=new Map([['9.90','ncfm-baby-journal-v17'],[AMOUNT,REF]]);
 const orderRE=/^[A-Z0-9]{12,24}$/,secretRE=/^[0-9a-f]{64}$/;
 class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 const fail=(status,message)=>{throw new HttpError(status,message)};
@@ -59,17 +60,17 @@ async function paypal(c,path,{method='GET',body,idempotency}={}){
  if(!r.ok)fail(502,'PayPal could not confirm the order. Use Recover order before paying again.');
  return j;
 }
-const amountOK=a=>a?.currency_code===CURRENCY&&a?.value===AMOUNT;
-function unitOK(j,c,key){
+const amountOK=(a,expected)=>a?.currency_code===CURRENCY&&a?.value===expected;
+function unitOK(j,c,key,row){
  const units=j.purchase_units;
  if(units?.length!==1)return false;
  const u=units[0];
- return u.reference_id===REF&&u.custom_id===digest(key)&&(!c.merchant||u.payee?.merchant_id===c.merchant)&&amountOK(u.amount);
+ return u.reference_id===orderPrices.get(row.amount)&&u.custom_id===digest(key)&&(!c.merchant||u.payee?.merchant_id===c.merchant)&&amountOK(u.amount,row.amount);
 }
-function paidCapture(j){
+function paidCapture(j,row){
  const captures=j.purchase_units?.[0]?.payments?.captures;
  if(j.status!=='COMPLETED'||captures?.length!==1)return null;
- const a=captures[0];return a.status==='COMPLETED'&&amountOK(a.amount)&&orderRE.test(a.id||'')?a:null;
+ const a=captures[0];return a.status==='COMPLETED'&&amountOK(a.amount,row.amount)&&orderRE.test(a.id||'')?a:null;
 }
 const toMap=items=>Array.isArray(items)?Object.fromEntries(items.reduce((out,v,i)=>{if(i%2===0)out.push([v,items[i+1]]);return out},[])):items||{};
 const iso=x=>typeof x==='string'&&!Number.isNaN(Date.parse(x))?new Date(x).toISOString():new Date().toISOString();
@@ -79,17 +80,10 @@ export default async function handler(req,res){
  if(req.query?.journalRoute==='reviews')return reviewHandler(req,res);
  if(req.query?.journalRoute==='invite')return inviteHandler(req,res);
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
- // Readiness authenticates to PayPal and checks the ledger without creating an order.
- if(req.method==='GET'&&['preview','production'].includes(process.env.VERCEL_ENV)){
-  const preview=process.env.VERCEL_ENV==='preview';
-  try{
-   const c=settings();
-   if(!preview&&req.headers?.host!==c.editor.host)return res.status(404).json({error:'Not found.'});
-   await Promise.all([redis(c,['PING']),paypalToken(c)]);
-   return res.status(200).json({checkout:'ready',mode:c.mode,realMoney:c.live});
-  }catch(e){return res.status(e.status||503).json({checkout:'not-ready',error:preview&&e instanceof HttpError?e.message:unavailable});}
- }
+ // New books are free. Retain read-only legacy order recovery and recorded downloads.
+ if(req.method==='GET')return res.status(200).json({checkout:'free',realMoney:false});
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed.'});
+ if(['create','config'].includes(req.body?.action))return res.status(410).json({error:'The baby book is now free. Refresh the editor to download without payment.'});
  try{
   const c=settings(req.headers?.origin),b=req.body||{},action=b.action;
   if(action==='export'){
@@ -106,28 +100,13 @@ export default async function handler(req,res){
    return res.status(200).send(fields.join(',')+'\r\n'+all.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n');
   }
   if(req.headers?.origin!==c.editor.origin)fail(403,'Open checkout from the hosted journal.');
-  if(action==='config'){await Promise.all([redis(c,['PING']),paypalToken(c)]);return res.status(200).json({mode:c.mode})}
-  if(!['create','capture','status','download'].includes(action))fail(400,'Unknown checkout action.');
+  if(!['capture','status','download'].includes(action))fail(400,'Unknown checkout action.');
   const key=b.key;if(typeof key!=='string'||!secretRE.test(key))fail(400,'Order recovery key is missing.');
   const hash=digest(key);
-  if(action==='create'){
-   if(typeof b.attempt!=='string'||!secretRE.test(b.attempt))fail(400,'Invalid checkout attempt.');
-   await redis(c,['PING']);
-   const j=await paypal(c,'',{method:'POST',idempotency:digest('create:'+hash+':'+b.attempt).slice(0,38),body:{
-    intent:'CAPTURE',purchase_units:[{reference_id:REF,custom_id:hash,description:"My Baby's Little Days - digital journal",amount:{currency_code:CURRENCY,value:AMOUNT}}],
-    payment_source:{paypal:{experience_context:{shipping_preference:'NO_SHIPPING',user_action:'PAY_NOW',return_url:urlFor(c,'return'),cancel_url:urlFor(c,'cancel')}}}
-   }});
-   const id=j.id,link=j.links?.find(x=>x.rel==='payer-action'||x.rel==='approve')?.href;
-   const allowed=c.live?'www.paypal.com':'www.sandbox.paypal.com';
-   let approval;try{approval=new URL(link)}catch{}
-   if(!orderRE.test(id||'')||!approval||approval.protocol!=='https:'||approval.hostname!==allowed||approval.port||approval.username||approval.password)fail(502,'PayPal did not open an approval page.');
-   const now=new Date();const owner=await redis(c,['EVAL',newRowScript,2,orderKey(c,id),orderIndex(c),hash,now.toISOString(),id,SKU,AMOUNT,CURRENCY,now.getTime()]);
-   if(!same(owner,hash))fail(409,'This order could not be linked. Do not pay until it is checked.');
-   return res.status(200).json({id,approval:approval.href});
-  }
   const id=b.orderId;if(typeof id!=='string'||!orderRE.test(id))fail(400,'Invalid order number.');
   const rowKey=orderKey(c,id),row=toMap(await redis(c,['HGETALL',rowKey]));
   if(!same(row.keyHash,hash))fail(404,'This order is not available with that recovery key.');
+  if(row.product!==SKU||row.currency!==CURRENCY||!orderPrices.has(row.amount))fail(409,'Order details do not match this journal. Do not pay again.');
   if(action==='download'){
    if(typeof b.eventId!=='string'||!secretRE.test(b.eventId))fail(400,'Invalid download request.');
    const n=await redis(c,['EVAL',eventScript,2,rowKey,rowKey+':download-events',b.eventId,new Date().toISOString()]);
@@ -135,19 +114,14 @@ export default async function handler(req,res){
    return res.status(200).json({recorded:true});
   }
   let j=await paypal(c,'/'+id);
-  if(!unitOK(j,c,key))fail(409,'Order details do not match this journal. Do not pay again.');
-  if(action==='capture'&&j.status==='APPROVED'){
-   try{await paypal(c,'/'+id+'/capture',{method:'POST',body:{},idempotency:digest('capture:'+id+':'+c.mode).slice(0,38)})}catch(e){/* Reconcile possible lost capture response before reporting status. */}
-   j=await paypal(c,'/'+id);
-   if(!unitOK(j,c,key))fail(409,'Payment details did not match this order. Do not pay again.');
-  }
-  const capture=paidCapture(j);
+  if(!unitOK(j,c,key,row))fail(409,'Order details do not match this journal. Do not pay again.');
+  const capture=paidCapture(j,row);
   if(capture){
    const ok=await redis(c,['EVAL',paidScript,1,rowKey,capture.id,iso(capture.create_time)]);
    if(Number(ok)!==1)fail(409,'This payment needs a manual check. Do not pay again.');
-   return res.status(200).json({paid:true,orderId:id});
+   return res.status(200).json({paid:true,orderId:id,amount:row.amount,currency:CURRENCY});
   }
   const captureStatus=j.purchase_units?.[0]?.payments?.captures?.[0]?.status;
-  return res.status(200).json({paid:false,canFinish:j.status==='APPROVED'&&!captureStatus,pending:['APPROVED','COMPLETED','VOIDED'].includes(j.status)||!!captureStatus});
+  return res.status(200).json({paid:false,amount:row.amount,currency:CURRENCY,canFinish:false,pending:['APPROVED','COMPLETED','VOIDED'].includes(j.status)||!!captureStatus});
  }catch(e){return res.status(e.status||503).json({error:e instanceof HttpError?e.message:unavailable})}
 }

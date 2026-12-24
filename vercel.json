@@ -117,5 +117,12 @@
       "source": "/shop/my-babys-little-days",
       "destination": "/tools/my-babys-little-days/editor"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/shop/baby-memory-book",
+      "destination": "/tools/baby-memory-book",
+      "permanent": true
+    }
   ]
 }

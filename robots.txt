@@ -1,21 +1,25 @@
 User-agent: OAI-SearchBot
 Disallow: /api/
 Allow: /shop
+Allow: /tools/baby-memory-book
 Allow: /baby-memory-book-prompts
 
 User-agent: Claude-SearchBot
 Disallow: /api/
 Allow: /shop
+Allow: /tools/baby-memory-book
 Allow: /baby-memory-book-prompts
 
 User-agent: Claude-User
 Disallow: /api/
 Allow: /shop
+Allow: /tools/baby-memory-book
 Allow: /baby-memory-book-prompts
 
 User-agent: *
 Disallow: /api/
 Allow: /shop
+Allow: /tools/baby-memory-book
 Allow: /baby-memory-book-prompts
 
 Sitemap: https://www.citymomnotes.com/sitemap.xml
