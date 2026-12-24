@@ -24,15 +24,16 @@
       <div class="progress"><b>1</b><i></i><span>2</span></div>
       <p class="eyebrow">Step 1 of 2</p>
       <h1>Make a free toddler bedtime chart</h1>
-      <p>Pick up to five familiar steps in the order you do them. Then save or print your chart. No signup needed.</p>
+      <p>Pick up to five familiar steps. Tap a chosen step again to remove it, then arrange them in order and save or print your chart. No signup needed.</p>
       </div><div class="bedtime-example" role="group" aria-label="Example bedtime chart"><p class="bedtime-example-label">EXAMPLE CHART</p><p class="bedtime-example-title">Our little steps before sleep</p><ol><li><img width="32" height="32" src="/assets/bedtime-stickers/pajamas.svg" alt=""><span>Pajamas</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/book.svg" alt=""><span>Story time</span><span class="bedtime-example-box" aria-hidden="true"></span></li><li><img width="32" height="32" src="/assets/bedtime-stickers/lights.svg" alt=""><span>Lights out</span><span class="bedtime-example-box" aria-hidden="true"></span></li></ol></div>
     </section>
     <div class="layout">
       <section class="routine-choices" aria-labelledby="choose-steps-title">
-        <div class="routine-choices-head"><h2 id="choose-steps-title">Choose my steps</h2><strong id="count" aria-live="polite">Choose up to 5</strong></div>
+        <div class="routine-choices-head"><h2 id="choose-steps-title">Choose my steps</h2><strong id="count">0 of 5 selected</strong></div>
+        <div id="routine-feedback-row" class="routine-feedback-row" hidden><p id="routine-feedback" role="status" aria-live="polite"></p><a id="routine-order-link" href="#routine-order">Edit order ↓</a></div>
         <div id="picker" class="picker"></div>
       </section>
-      <aside class="panel"><p class="eyebrow">Tonight's routine</p><ol id="list"></ol><button id="clear" class="soft">Clear all</button><button id="make" class="gold" disabled>Make our chart</button></aside>
+      <aside class="panel" id="routine-order" aria-labelledby="routine-order-title"><p class="eyebrow" id="routine-order-title">Tonight's routine</p><p class="routine-order-hint" id="routine-order-hint">Use the arrows to move a step, or × to remove it.</p><ol id="list" aria-describedby="routine-order-hint"></ol><p class="routine-draft-note" id="routine-draft-note">Your selected steps stay on this device.</p><button id="clear" class="soft">Clear all</button><button id="make" class="gold" disabled>Make our chart</button></aside>
     </div>
     <button id="next" class="mobile-next" disabled>Make our chart</button>
   </main>

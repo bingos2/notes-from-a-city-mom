@@ -16,3 +16,53 @@
   #builder #clear{align-self:center;margin-bottom:18px}
   #builder #make{margin-top:auto}
 }
+
+/* Compact, accessible selection feedback and reorder controls. */
+.routine-feedback-row[hidden],#routine-order-link[hidden]{display:none!important}
+.routine-feedback-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 12px;padding:8px 10px;background:#fffaf0;border-radius:10px}
+.routine-feedback-row p{margin:0;color:#38546d;font:700 13px/1.4 Nunito,sans-serif}
+#routine-order-link{white-space:nowrap;color:var(--night);font:800 13px Nunito;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+#routine-order{scroll-margin-top:16px}
+#routine-order .routine-order-hint,#routine-order .routine-draft-note{font:700 13px/1.45 Nunito,sans-serif;color:#38546d;margin:9px 0 0}
+#routine-order .routine-draft-note{margin:0 0 10px}
+#routine-order .row{grid-template-columns:25px 43px minmax(0,1fr) auto;gap:6px;padding:8px}
+#routine-order .row>span:first-child{width:25px;height:25px}
+#routine-order .row-icon{width:43px;height:43px}
+#routine-order .row strong{line-height:1.25;overflow-wrap:anywhere}
+.routine-order-actions{display:flex;gap:3px}
+.routine-order-action{width:36px;height:40px;padding:0;border:1px solid #d2c9bc;border-radius:8px;background:#fffdf8;color:var(--night);font:800 18px/1 Nunito,sans-serif;cursor:pointer}
+.routine-order-action:disabled,#clear:disabled{opacity:.45;cursor:not-allowed}
+.routine-order-action:focus-visible,#routine-order-link:focus-visible{outline:3px solid #215d98;outline-offset:2px}
+.routine-order-action:hover:not(:disabled){background:#fff0c0}
+#routine-order .remove-step{color:#74543c}
+#routine-order #clear:disabled:hover{transform:none;box-shadow:none}
+@media screen and (min-width:821px){#routine-order-link{display:none!important}}
+@media screen and (max-width:820px){
+  #routine-feedback-row{position:sticky;top:0;z-index:4;box-shadow:0 2px 0 rgba(7,27,61,.05)}
+  #builder .panel.has-steps{display:block;position:static;padding:18px 12px}
+  #builder .panel ol{margin:12px 0;min-height:0;gap:7px;grid-auto-rows:max-content}
+  #builder .panel .row{grid-template-columns:22px 34px minmax(0,1fr) auto;gap:4px;padding:6px}
+  #builder .panel .row span:first-child{width:22px;height:22px;font-size:12px}
+  #builder .panel .row-icon{width:34px;height:34px}
+  #builder .panel .row strong{font-size:14px}
+  #builder .panel .routine-order-action{width:44px;height:44px}
+  #builder .panel #clear{margin:0}
+  #builder .panel #make{display:none}
+  #routine-order-link{display:inline-flex;align-items:center;min-height:44px}
+}
+@media print{#routine-feedback-row,#routine-order{display:none!important}}
+@media screen{#routine-feedback-row{position:sticky;top:0;z-index:4}}
+@media screen and (max-width:380px){
+  #builder .panel .row{grid-template-columns:22px 34px minmax(0,1fr)}
+  #builder .panel .routine-order-actions{grid-column:2/-1;justify-self:end}
+}
+@media screen and (max-width:480px){
+  #chart .chart{width:calc(100% - 32px);padding:24px 10px}
+  #chart .step{grid-template-columns:26px 52px minmax(0,1fr) 34px;gap:7px;min-height:84px;padding:7px 6px}
+  #chart .step b{width:25px;height:25px;font-size:13px}
+  #chart .step-icon{width:52px;height:52px}
+  #chart .step span{font-size:18px;overflow-wrap:anywhere}
+  #chart .check{width:32px;height:32px}
+  #chart .check:checked::after{font-size:23px;line-height:25px}
+  #chart .actions span button{min-width:0;font-size:14px;padding:12px 8px}
+}

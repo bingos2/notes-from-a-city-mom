@@ -13,7 +13,25 @@ const activities = [
 
 const illustrationPaths = Object.fromEntries(activities.map(([id]) => [id, `/assets/bedtime-stickers/${id}.svg`]));
 
+const routineDraftKey = 'ncfm:bedtime-routine:v1';
 const chosen = [];
+let restoredDraft = false;
+let draftStorageAvailable = true;
+try {
+  const stored = JSON.parse(localStorage.getItem(routineDraftKey) || '[]');
+  if (Array.isArray(stored)) {
+    const valid = new Set(activities.map(([id]) => id));
+    chosen.push(...[...new Set(stored.filter(id => valid.has(id)))].slice(0, 5));
+    restoredDraft = chosen.length > 0;
+  }
+} catch { draftStorageAvailable = false; }
+function saveRoutineDraft() {
+  try {
+    if (chosen.length) localStorage.setItem(routineDraftKey, JSON.stringify(chosen));
+    else localStorage.removeItem(routineDraftKey);
+    draftStorageAvailable = true;
+  } catch { draftStorageAvailable = false; }
+}
 const picker = document.querySelector('#picker');
 const list = document.querySelector('#list');
 const activityFor = (id) => activities.find(([activityId]) => activityId === id);
@@ -23,29 +41,44 @@ function iconIllustration(id, label = '') {
   return `<img class="routine-illustration" src="${illustrationPaths[id]}" alt="${label}">`;
 }
 function iconData(id) { return illustrationPaths[id]; }
-function moveItem(fromId, toId) {
+function moveItem(fromId, toId, focusAction = '') {
   const from = chosen.indexOf(fromId);
   const to = chosen.indexOf(toId);
   if (from < 0 || to < 0 || from === to) return;
   chosen.splice(from, 1);
   chosen.splice(to, 0, fromId);
-  render();
+  saveRoutineDraft();
+  render(`${activityFor(fromId)[1]} moved to step ${to + 1}.`);
+  if (focusAction) focusOrderControl(fromId, focusAction);
 }
-
-function render() {
+function focusOrderControl(id, action) {
+  const row = list.querySelector(`[data-id="${id}"]`);
+  const wanted = row?.querySelector(`[data-order-action="${action}"]:not(:disabled)`);
+  (wanted || row?.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+}
+function render(message = '') {
   const selected = new Set(chosen);
   picker.innerHTML = activities.map(([id, label]) => `
-    <button class="sticker ${selected.has(id) ? 'selected' : ''}" data-id="${id}" aria-pressed="${selected.has(id)}">
-      <span class="icon-tile">${iconIllustration(id, label)}</span><em>${label}</em><b aria-hidden="true">✓</b>
+    <button type="button" class="sticker ${selected.has(id) ? 'selected' : ''}" data-id="${id}" aria-pressed="${selected.has(id)}">
+      <span class="icon-tile">${iconIllustration(id)}</span><em>${label}</em><b aria-hidden="true">✓</b>
     </button>`).join('');
-  document.querySelector('#count').textContent = chosen.length ? `${chosen.length} chosen` : 'Choose up to 5';
+  document.querySelector('#count').textContent = `${chosen.length} of 5 selected`;
+  const feedbackRow = document.querySelector('#routine-feedback-row');
+  feedbackRow.hidden = !chosen.length && !message;
+  const limit = chosen.length === 5 ? '5 of 5 selected. Remove a step to choose another.' : '';
+  document.querySelector('#routine-feedback').textContent = message ? [message,limit].filter(Boolean).join(' ') : limit || (chosen.length ? 'Tap any chosen sticker to remove it.' : '');
+  document.querySelector('#routine-order-link').hidden = !chosen.length;
+  document.querySelector('#routine-order').classList.toggle('has-steps', chosen.length > 0);
+  document.querySelector('#routine-draft-note').textContent = !draftStorageAvailable ? 'This browser could not save your steps.' : 'Steps are saved on this device. Clear all removes them.';
+  document.querySelector('#clear').disabled = !chosen.length;
   const complete = chosen.length >= 1;
   document.querySelector('#make').disabled = !complete;
   document.querySelector('#next').disabled = !complete;
   list.innerHTML = chosen.length ? chosen.map((id, index) => {
     const [, label] = activityFor(id);
-    return `<li class="row" draggable="true" data-id="${id}"><span>${index + 1}</span><i class="row-icon">${iconIllustration(id, label)}</i><strong>${label}</strong><button class="drag-handle" type="button" aria-label="Drag to reorder ${label}">⋮⋮</button></li>`;
+    return `<li class="row" draggable="true" data-id="${id}"><span>${index + 1}</span><i class="row-icon">${iconIllustration(id)}</i><strong>${label}</strong><div class="routine-order-actions"><button class="routine-order-action" type="button" data-order-action="up" aria-label="Move ${label} up" title="Move up" ${index === 0 ? 'disabled' : ''}>↑</button><button class="routine-order-action" type="button" data-order-action="down" aria-label="Move ${label} down" title="Move down" ${index === chosen.length - 1 ? 'disabled' : ''}>↓</button><button class="routine-order-action remove-step" type="button" data-order-action="remove" aria-label="Remove ${label}" title="Remove step">×</button></div></li>`;
   }).join('') : '<li class="empty">Pick one to five stickers to make a little routine your child can follow.</li>';
+  document.querySelector('#next').textContent = chosen.length ? `Make our chart · ${chosen.length}/5` : 'Make our chart';
 }
 
 function showChart() {
@@ -107,14 +140,39 @@ async function saveChartImage() {
 picker.addEventListener('click', (event) => {
   const button = event.target.closest('[data-id]');
   if (!button) return;
-  const index = chosen.indexOf(button.dataset.id);
+  const id = button.dataset.id;
+  const index = chosen.indexOf(id);
+  const [,label] = activityFor(id);
   if (index >= 0) chosen.splice(index, 1);
-  else if (chosen.length < 5) chosen.push(button.dataset.id);
-  render();
+  else if (chosen.length < 5) chosen.push(id);
+  else {
+    document.querySelector('#routine-feedback').textContent = 'You already have 5 steps. Remove a step to add ' + label + '.';
+    return;
+  }
+  saveRoutineDraft();
+  render(index >= 0 ? label + ' removed.' : label + ' added.');
+  picker.querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true});
+});
+list.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-order-action]');
+  const row = button?.closest('.row');
+  if (!row) return;
+  const id = row.dataset.id;
+  const index = chosen.indexOf(id);
+  const action = button.dataset.orderAction;
+  if (action === 'up' && index > 0) moveItem(id, chosen[index - 1], action);
+  else if (action === 'down' && index < chosen.length - 1) moveItem(id, chosen[index + 1], action);
+  else if (action === 'remove') {
+    chosen.splice(index, 1);
+    saveRoutineDraft();
+    render(activityFor(id)[1] + ' removed.');
+    if (chosen.length) focusOrderControl(chosen[Math.min(index, chosen.length - 1)], 'remove');
+    else picker.querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true});
+  }
 });
 list.addEventListener('dragstart', (event) => {
   const row = event.target.closest('.row');
-  if (!row) return;
+  if (!row || event.target.closest('button')) { event.preventDefault(); return; }
   draggedId = row.dataset.id;
   event.dataTransfer.effectAllowed = 'move';
 });
@@ -135,16 +193,12 @@ list.addEventListener('dragend', () => {
   draggedId = null;
   list.querySelectorAll('.row').forEach((item) => item.classList.remove('drag-over'));
 });
-list.addEventListener('pointerdown', (event) => {
-  const row = event.target.closest('.row');
-  if (row) draggedId = row.dataset.id;
+document.querySelector('#clear').addEventListener('click', () => {
+  chosen.length = 0;
+  saveRoutineDraft();
+  render('Routine cleared.');
+  picker.querySelector('button')?.focus({preventScroll:true});
 });
-list.addEventListener('pointerup', (event) => {
-  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.row');
-  if (draggedId && target && target.dataset.id !== draggedId) moveItem(draggedId, target.dataset.id);
-  draggedId = null;
-});
-document.querySelector('#clear').addEventListener('click', () => { chosen.length = 0; render(); });
 document.querySelector('#make').addEventListener('click', showChart);
 document.querySelector('#next').addEventListener('click', showChart);
 document.querySelector('#edit').addEventListener('click', (event) => {
@@ -155,4 +209,4 @@ document.querySelector('#edit').addEventListener('click', (event) => {
 });
 document.querySelector('#print').addEventListener('click', () => window.print());
 document.querySelector('#png').addEventListener('click', saveChartImage);
-render();
+render(restoredDraft ? 'Your saved routine is back.' : '');
