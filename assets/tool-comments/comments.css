@@ -1,0 +1,51 @@
+/* Optional free-tool feedback; intentionally independent of the builder and print output. */
+.tool-comments {
+  width:min(1088px,calc(100% - 40px));
+  box-sizing:border-box;
+  margin:32px auto 46px;
+  border:1px solid #e7d9bb;
+  border-radius:22px;
+  padding:clamp(18px,4vw,30px);
+  background:#fffdf8;
+  color:#071b3d;
+  font-family:Nunito,'Nunito Sans',Arial,sans-serif;
+  text-align:left;
+  min-width:0;
+}
+.tool-comments h2 {
+  margin:0 0 8px;
+  font:700 clamp(23px,3.2vw,30px)/1.2 Fredoka,Arial,sans-serif!important;
+  color:#071b3d;
+}
+.tool-comments .comment-intro {margin:0 0 16px;color:#354761;font-size:15px;font-weight:500;line-height:1.6}
+.tool-comments-form {display:grid;gap:12px;max-width:none}
+.tool-comments-form textarea {
+  display:block;width:100%;min-height:110px;resize:vertical;
+  box-sizing:border-box;border:1px solid #b9ad96;border-radius:12px;
+  padding:12px;background:white;color:#071b3d;
+  font:600 16px/1.6 Nunito,'Nunito Sans',Arial,sans-serif;
+}
+.tool-comments-form textarea:focus-visible,.tool-comments-form input:focus-visible,.tool-comments :is(button,a):focus-visible {outline:3px solid #215d98;outline-offset:3px}
+.tool-comments-form .comment-check {display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#354761;line-height:1.6}
+.tool-comments-form .comment-check input {width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#173352}
+.tool-comments-form .comment-privacy {color:#657181;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.tool-comments .comment-submit {justify-self:start;border:2px solid #071b3d;border-radius:11px;background:#ffcc32;color:#071b3d;font:800 15px/1.2 Nunito,'Nunito Sans',Arial,sans-serif;padding:12px 18px;min-height:44px;cursor:pointer}
+.tool-comments .comment-submit:hover:not(:disabled) {background:#ffe484;transform:none;box-shadow:none}
+.tool-comments .comment-submit:disabled {opacity:.55;cursor:not-allowed}
+.tool-comments .comment-status,.tool-comments .comment-list-status {color:#516074;font-size:13px;font-weight:500;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.tool-comments .comment-status[data-error=true] {color:#91351f}
+.tool-comments .comment-trap {position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.tool-comments .comment-list {display:grid;gap:12px}
+.tool-comments .comment-list:not(:empty) {border-top:1px solid #eadfca;padding-top:18px}
+.tool-comments .comment-card {min-width:0;border-bottom:1px solid #eadfca;padding:0 0 12px}
+.tool-comments .comment-card:last-child {border-bottom:0;padding-bottom:0}
+.tool-comments .comment-card p {margin:0;color:#273854;font-weight:500;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tool-comments .comment-list-status {margin-top:18px}
+.tool-comments .comment-list-status:empty {display:none}
+.tool-comments .comment-visually-hidden {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap>.tool-comments {width:100%;margin-bottom:0}
+.product-page>.tool-comments {margin-bottom:0}
+@media(max-width:480px) {
+  .tool-comments {width:calc(100% - 32px);margin-top:24px;padding:18px;margin-bottom:28px}
+}
+@media print {.tool-comments {display:none!important}}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Manage free-tool comments | Notes from a City Mom</title>
+  <link rel="stylesheet" href="/inside.css">
+  <link rel="stylesheet" href="/assets/journal-shop/reviews.css">
+  <script src="/assets/tool-comments/moderation.js" defer></script>
+</head>
+<body><main class="inside-wrap review-admin">
+  <p><a href="/tools">← Free tools</a></p>
+  <h1>Manage free-tool comments</h1>
+  <p>Use your existing review moderation key. Welcome honest feedback, including criticism. Reject spam, personal information, abusive text, and unrelated comments.</p>
+  <form id="comment-admin-form" class="review-box review-form" method="post" action="/tools/comment-moderation">
+    <label class="review-field">Private moderation key<input id="comment-admin-key" type="password" required autocomplete="off" spellcheck="false"></label>
+    <button class="review-button" type="submit" id="comment-admin-open" disabled>Load comments</button>
+  </form>
+  <p class="review-status" id="comment-admin-status" role="status" aria-live="polite"></p>
+  <div id="comment-admin-queue" hidden>
+    <p><label for="comment-tool">Free tool:</label>
+    <select id="comment-tool">
+      <option value="bedtime-routine">Bedtime routine chart</option>
+      <option value="little-words-big-connections">Little Words, Big Connections</option>
+      <option value="my-toddlers-little-wins-15-months">15-month milestone guide</option>
+    </select></p>
+    <p><button type="button" class="review-button secondary" id="comment-admin-refresh">Refresh</button> <button type="button" class="review-button secondary" id="comment-admin-lock">Lock</button></p>
+    <section class="review-box"><h2>Pending</h2><div id="comment-pending"></div></section>
+    <section class="review-box"><h2>Published</h2><div id="comment-published"></div></section>
+  </div>
+</main></body>
+</html>

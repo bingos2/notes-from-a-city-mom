@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="/inside.css">
   <link rel="stylesheet" href="/bedtime-routine.css">
   <link rel="stylesheet" href="/bedtime-preview.css">
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script></head>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script><link rel="stylesheet" href="/assets/tool-comments/comments.css">
+<script defer src="/assets/tool-comments/comments.js"></script>
+</head>
 <body>
   <header class="inside-wrap inside-top no-print">
     <a class="inside-logo" href="/">Notes from a City Mom<span class="spark"></span></a>
@@ -38,6 +40,22 @@
     <section class="actions no-print"><a id="edit" class="back-link" href="#builder">← Edit routine</a><span><button id="png" class="outline">Save as image</button><button id="print" class="gold">Print / Save as PDF</button></span></section>
     <section class="chart"><p class="eyebrow">Our bedtime routine</p><h1>Our little steps<br>before sleep.</h1><p class="chart-note">Print this page to check off the steps, or cut along the dotted lines to make routine cards.</p><div id="steps"></div><small>NOTES FROM A CITY MOM</small></section>
   </main>
+
+<section class="tool-comments no-print" id="tool-comments" data-tool-comments="bedtime-routine" aria-labelledby="tool-comment-title">
+  <h2 id="tool-comment-title">Leave a comment</h2>
+  <p class="comment-intro">What worked for you? What could be easier? I’d love to hear your thoughts.</p>
+  <form class="tool-comments-form" method="post" action="/api/tool-comments/bedtime-routine">
+    <label class="comment-visually-hidden" for="tool-comment-text">Your comment</label>
+    <textarea id="tool-comment-text" name="comment" required minlength="5" maxlength="800" placeholder="Share your experience (please leave out names and personal details)."></textarea>
+    <div class="comment-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="comment-check"><input name="consent" type="checkbox" required><span>I’m okay with my comment being published after moderation. <a class="comment-privacy" href="/privacy#tool-comments">Privacy details</a></span></label>
+    <button type="submit" class="comment-submit" disabled>Submit comment</button>
+    <p class="comment-status" role="status" aria-live="polite"></p>
+    <noscript>Enable JavaScript to leave a comment.</noscript>
+  </form>
+  <p class="comment-list-status" role="status" aria-live="polite"></p>
+  <div class="comment-list" aria-label="Published comments"></div>
+</section>
   <script src="/bedtime-routine.js"></script>
 </body>
 </html>
