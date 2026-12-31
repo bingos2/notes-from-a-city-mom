@@ -98,6 +98,10 @@
       "destination": "/api/journal-checkout?journalRoute=tool-comments&tool=:tool"
     },
     {
+      "source": "/newsletters/have-i-been-hugging-him-less",
+      "destination": "/api/screaming-newsletter?issue=hugging"
+    },
+    {
       "source": "/newsletters/my-16-month-old-keeps-hitting-me",
       "destination": "/api/screaming-newsletter?issue=hitting"
     },
