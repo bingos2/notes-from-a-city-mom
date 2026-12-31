@@ -46,11 +46,27 @@
     .shop-questions a,.shop-next a:not(.shop-cta){color:var(--shop-navy);text-underline-offset:3px}
     .shop-site-note{font-size:13px;margin:13px 0 0}.shop-print-guide{margin:16px 0 0}.shop-print-guide summary{font-weight:800;cursor:pointer}.shop-print-guide img{display:block;width:min(100%,520px);height:auto;margin:14px 0;border:1px solid var(--shop-line);border-radius:12px}
     .shop-next{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0 0}
+    .birth-keepsake{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:24px;margin:20px 0 0;padding:20px;border:1px solid #d6e0e7;border-radius:20px;background:#f0f4f7}
+    .birth-keepsake-cover{display:block;width:100%;height:auto;border-radius:7px;box-shadow:0 4px 15px #0a2b4920}
+    .birth-keepsake-copy{min-width:0}
+    .birth-keepsake h2{font:700 clamp(19px,3vw,30px)/1.15 Fredoka,Arial,sans-serif;color:#263b51;margin:0 0 7px}
+    .birth-keepsake p{font-size:15px;line-height:1.5;color:#46566b;margin:0 0 13px}
+    .birth-keepsake-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid #31516a;border-radius:11px;background:#d8e6ee;font-size:14px;font-weight:800;line-height:1.25;color:#263b51;text-decoration:none;text-align:center}
+    .birth-keepsake-cta:hover{background:#c5dbe8}
+    @media(max-width:480px){.birth-keepsake{grid-template-columns:94px minmax(0,1fr);gap:14px;padding:13px;margin-top:15px}.birth-keepsake h2{font-size:19px}.birth-keepsake p{font-size:13px;margin-bottom:10px}.birth-keepsake-cta{padding:8px 10px;font-size:13px}}
     @media(max-width:650px){.shop-steps{grid-template-columns:1fr}}
     @media(max-width:710px){.shop{padding-top:17px}.shop-card{grid-template-columns:1fr;padding:21px;gap:19px}}
     @media(max-width:480px){.inside-top{height:auto!important;min-height:66px;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding-block:10px}.inside-nav{gap:12px!important}}
   </style>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script><script defer src="/_vercel/insights/script.js"></script>
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+window.va('beforeSend',event=>{
+ if(event?.type==='event'&&event.name==='baby_book_birth_stories_clicked'){
+  return {...event,url:location.origin+'/tools/baby-memory-book'};
+ }
+ return event;
+});
+</script><script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="inside-wrap inside-top">
@@ -106,6 +122,14 @@
       <div><strong>Not sure what to write?</strong><br><a href="/baby-memory-book-prompts">Find baby memory book prompts and examples.</a></div>
       <a class="shop-cta" href="/tools/my-babys-little-days/editor">Make my baby book</a>
     </div>
+    <aside class="birth-keepsake" aria-labelledby="birth-keepsake-title">
+      <img class="birth-keepsake-cover" src="/assets/little-birth-stories-cover.webp" width="360" height="466" loading="lazy" alt="Little Birth Stories illustrated example featuring a Cancer birth story">
+      <div class="birth-keepsake-copy">
+        <h2 id="birth-keepsake-title">Little Birth Stories</h2>
+        <p>A free birth card, with an optional paid astrology story.</p>
+        <a class="birth-keepsake-cta" href="/shop/little-birth-stories" referrerpolicy="no-referrer" id="relatedBirthStories">Make a free birth card</a>
+      </div>
+    </aside>
   </section>
   <section class="tool-comments no-print" id="reviews" data-tool-comments="baby-memory-book" aria-labelledby="tool-comment-title">
   <h2 id="tool-comment-title">Leave a comment</h2>
@@ -123,5 +147,9 @@
   <div class="comment-list" aria-label="Published comments"></div>
 </section>
 </main>
-</body>
+<script>
+document.getElementById('relatedBirthStories')?.addEventListener('click',()=>{
+ try{window.va?.('event',{name:'baby_book_birth_stories_clicked'})}catch{}
+},{once:true});
+</script></body>
 </html>
