@@ -69,3 +69,5 @@ header.inside-top > a:first-child{align-self:center}
 header.inside-top > nav.inside-nav{display:flex;justify-content:center;flex-wrap:nowrap;gap:0!important;width:100%}
 header.inside-top > nav.inside-nav a{display:grid;place-items:center;flex:1 1 auto;min-width:44px;min-height:44px;font-size:13px!important;text-align:center}
 }
+
+@media(min-width:481px) and (max-width:720px){.inside-top{height:auto;min-height:70px;gap:6px}.inside-nav{flex-wrap:wrap;justify-content:flex-end;gap:10px}.inside-nav a{font-size:12px}}
